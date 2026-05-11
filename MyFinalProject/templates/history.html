@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: #1e272e; 
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 40px; 
+        }
+        
+        h2 { color: #55efc4; margin-bottom: 30px; font-size: 2rem; }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(45, 52, 54, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #55efc4;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #55efc4; color: #55efc4; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); color: #dfe6e9; }
+        tr:hover { background: rgba(255,255,255,0.05); }
+
+        .btn { padding: 8px 15px; border-radius: 5px; text-decoration: none; font-size: 0.9rem; margin-right: 5px; font-weight: bold; display: inline-block; transition: 0.2s; }
+        .btn:hover { transform: scale(1.05); }
+        
+        /* Button Colors */
+        .btn-dl { background: #00cec9; color: black; }
+        .btn-view { background: #fdcb6e; color: black; } 
+
+        .btn-back { background: #636e72; color: white; margin-top: 20px; padding: 10px 30px; border-radius: 30px; }
+        .btn-back:hover { background: #b2bec3; color: black; }
+
+        .empty-msg { text-align: center; color: #aaa; padding: 40px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <h2>📂 Project History</h2>
+
+    <div class="container">
+        {% if user_history %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>File Name</th>
+                    <th>Date Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in user_history %}
+                <tr>
+                    <td><span style="background:rgba(255,255,255,0.1); padding:5px 10px; border-radius:10px; font-size:0.8rem;">{{ file.operation_type }}</span></td>
+                    <td>{{ file.filename[:40] }}...</td>
+                    <td>{{ file.created_at }}</td>
+                    <td>
+                        <a href="{{ url_for('view_history', filename=file.filename) }}" class="btn btn-view">👁️ View</a>
+                        
+                        <a href="{{ url_for('static', filename='uploads/' + file.filename) }}" class="btn btn-dl" download>⬇️ Save</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="empty-msg">
+                <h3>No projects found yet! 🕵️‍♂️</h3>
+                <p>Go back to the dashboard and start creating magic.</p>
+            </div>
+        {% endif %}
+
+        <div style="text-align: center;">
+            <a href="/dashboard" class="btn btn-back">⬅️ make a new Project</a>
+        </div>
+    </div>
+
+</body>
+</html>

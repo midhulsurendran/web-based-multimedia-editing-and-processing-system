@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { background: radial-gradient(circle, #2d3436, #000000); color: white; font-family: 'Poppins', sans-serif; margin: 0; min-height: 100vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: none; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .spinner { width: 60px; height: 60px; border: 5px solid rgba(255,255,255,0.1); border-top: 5px solid #00cec9; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .header-wrap { position:absolute; top:20px; left:20px; display:flex; flex-direction:column; align-items:flex-start; z-index:1000; pointer-events:auto; }
+        .nav-btn { font-size: 0.8rem; padding: 5px 20px; text-decoration: none; border-radius: 20px; font-weight: bold; margin-top: 8px; display: inline-block; transition: 0.3s; text-align: center; width: 100px; cursor: pointer; }
+        .btn-logout { background: #ff7675; color: white; }
+        .btn-back { background: #636e72; color: white; }
+        .btn-history { background: #00b894; color: black; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        
+        .stats-bar { width: 100%; max-width: 1300px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 130px; border-radius: 10px; z-index: 10; position: relative; }
+        .dashboard-container { width: 100%; max-width: 1300px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 50px; margin-top: 20px; position: relative; z-index: 1; }
+        .top-section { display: flex; justify-content: flex-end; gap: 20px; flex-wrap: wrap; }
+        
+        .small-card { width: 260px; padding: 15px; background: rgba(20,20,20,0.7); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .card-guide { width: 160px; height: auto; min-height: 180px; padding: 10px; border-top: 3px solid #a29bfe; overflow: hidden; display: flex; flex-direction: column; }
+        .main-tools-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .tool-card { width: 100%; background: rgba(20,20,20,0.6); border-radius: 15px; padding: 20px; box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37); }
+        .preview-box { height: 150px; background: rgba(0,0,0,0.3); border-radius: 10px; display: flex; justify-content: center; align-items: center; margin-bottom: 10px; border: 2px dashed #555; overflow: hidden; }
+        .preview-box img, .preview-box video { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        select, input { width: 100%; padding: 10px; background: #2d3436; color: white; border: 1px solid #555; border-radius: 5px; margin: 5px 0; box-sizing: border-box; }
+        .hidden-opts { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px; margin-bottom: 10px; border: 1px solid #555; display: none; }
+        .btn-dark { background: #2d3436; color: white; border: 1px solid #555; padding: 10px; width: 100%; border-radius: 5px; cursor: pointer; transition: 0.3s; }
+        .btn-dark:hover { background: #00cec9; color: black; border-color: #00cec9; }
+        .btn-guide-small { background: rgba(255,255,255,0.05); color: #dfe6e9; border: 1px solid rgba(255,255,255,0.1); padding: 6px 8px; border-radius: 4px; cursor: pointer; text-align: left; width: 100%; margin-bottom: 5px; font-size: 0.8rem; }
+        .btn-guide-small:hover { background: #a29bfe; color: black; border-color: #a29bfe; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-box { background: #2d3436; width: 500px; padding: 30px; border-radius: 15px; border: 2px solid #a29bfe; position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #ff7675; }
+    </style>
+</head>
+<body class="{% if user_type != 'registered' %}guest-mode{% endif %}">
+    
+    <div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div><div style="margin-top:20px; color:#00cec9; font-weight:bold;">Processing...</div></div>
+
+    <div class="header-wrap">
+        <h1 style="margin:0;">🎛️ MediaPro</h1>
+        <span style="color:#00cec9; font-size:0.9rem;">{% if user_type == 'registered' %}🌟 Premium Unlocked{% else %}👻 Guest Mode{% endif %}</span>
+        
+        {% if user_type == 'registered' %}
+            <a href="/logout" class="nav-btn btn-logout">Logout</a>
+            <a href="/history" class="nav-btn btn-history">📂 History</a>
+        {% else %}
+            <a href="/" class="nav-btn btn-back">⬅ Go Back</a>
+        {% endif %}
+    </div>
+
+    {% if user_type == 'registered' %}
+    <div class="stats-bar">
+        <div><span style="color:#a29bfe;">Files Processed:</span> <b>{{ stats.total }}</b></div>
+        <div><span style="color:#a29bfe;">Last Activity:</span> <b>{{ stats.last_op }}</b></div>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-container">
+        
+        <div class="top-section">
+            <div class="small-card" style="border-top:3px solid #e1306c;">
+                <h3>📸 Insta Downloader</h3>
+                <form action="/download_instagram" method="POST">
+                    <input type="text" name="url" placeholder="Paste Post URL..." required>
+                    {% if user_type == 'registered' %}<button class="btn-dark">Download</button>{% else %}<div style="margin-top:5px; font-size:0.8rem; color:#aaa;">🔒 Login Required</div>{% endif %}
+                </form>
+            </div>
+            <div class="small-card" style="border-top:3px solid #fdcb6e;">
+                <h3>🎵 Audio Extractor</h3>
+                <form action="/convert_url" method="POST">
+                    <input type="text" name="url" placeholder="Video URL..." required>
+                    {% if user_type == 'registered' %}<button class="btn-dark">Extract MP3</button>{% else %}<div style="margin-top:5px; font-size:0.8rem; color:#aaa;">🔒 Login Required</div>{% endif %}
+                </form>
+            </div>
+            <div class="small-card card-guide">
+                <h3 style="color:#a29bfe;">💡 Tutorials</h3>
+                <div style="display:flex; flex-direction:column;">
+                    <button class="btn-guide-small" onclick="openGuide('image')">🖼️ Image Editor</button>
+                    <button class="btn-guide-small" onclick="openGuide('video')">🎥 Video Editor</button>
+                    <button class="btn-guide-small" onclick="openGuide('audio')">🎧 Audio Console</button>
+                    <button class="btn-guide-small" onclick="openGuide('insta')">📸 Insta Downloader</button>
+                    <button class="btn-guide-small" onclick="openGuide('extract')">🎵 Audio Extractor</button>
+                    <button class="btn-guide-small" onclick="openGuide('download')">⬇ Output Download</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-tools-row">
+            <div class="tool-card">
+                <h3>🖼️ Image Editor</h3>
+                <div class="preview-box" id="imgPreview">{% if filename and filename.endswith(('.jpg','.png')) %}<img src="{{ url_for('static', filename='uploads/'+filename) }}">{% else %}<p>📷 No Image</p>{% endif %}</div>
+                <form action="/process_media" method="POST" enctype="multipart/form-data">
+                    {% if not filename %}<input type="file" name="file" id="imgInput" required accept="image/*">{% else %}<input type="hidden" name="previous_filename" value="{{ filename }}">{% endif %}
+                    
+                    <div id="collageInput" class="hidden-opts" style="border: 2px dashed #00cec9; padding: 10px; margin-bottom: 10px;">
+                        <p style="margin:0 0 10px 0; font-size:0.8rem; color:#00cec9;">Image 1: Main Upload (Above)</p>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+                            <input type="file" name="collage_file_2" accept="image/*" title="Image 2">
+                            <input type="file" name="collage_file_3" accept="image/*" title="Image 3">
+                            <input type="file" name="collage_file_4" accept="image/*" title="Image 4">
+                            <input type="file" name="collage_file_5" accept="image/*" title="Image 5">
+                            <input type="file" name="collage_file_6" accept="image/*" title="Image 6">
+                            <input type="file" name="collage_file_7" accept="image/*" title="Image 7">
+                            <input type="file" name="collage_file_8" accept="image/*" title="Image 8">
+                        </div>
+                    </div>
+
+                    <div id="watermarkInput" class="hidden-opts"><p style="margin:0; font-size:0.8rem; color:#aaa;">Upload Logo (PNG)</p><input type="file" name="watermark_file" accept="image/*"></div>
+                    <div id="textOptions" class="hidden-opts"><input type="text" name="text_content" placeholder="Text..."><input type="number" name="text_size" value="40"></div>
+
+                    <select name="operation" id="imageOpSelect" onchange="checkImageTool()">
+                        <option value="" disabled selected>-- Select Tool --</option>
+                        <optgroup label="✂️ Social Media Crops">
+                            <option value="crop_1_1">Instagram Square (1:1)</option>
+                            <option value="crop_4_5">Instagram Portrait (4:5)</option>
+                            <option value="crop_9_16">TikTok / Insta Story (9:16)</option>
+                            <option value="crop_16_9">YouTube Thumbnail (16:9)</option>
+                            <option value="crop_191_100">Facebook Post (1.91:1)</option>
+                            <option value="crop_2_3">Pinterest Pin (2:3)</option>
+                        </optgroup>
+                        <optgroup label="✨ Premium Tools" {% if user_type != 'registered' %}disabled style="color:#555;"{% endif %}>
+                            <option value="collage">🧩 Collage (2-8 Images)</option>
+                            <option value="watermark">🆔 Add Watermark</option>
+                            <option value="add_text">🔤 Add Text</option>
+                            <option value="pdf">📄 Convert to PDF</option>
+                            <option value="ai_enhance">⚡ AI Enhance</option>
+                            <option value="enhance_color">🎨 Vibrant Color</option>
+                            <option value="resize_hd">Resize HD</option>
+                        </optgroup>
+                        <optgroup label="🛠️ Basic Tools">
+                            <option value="resize_web">Resize Web</option>
+                            <option value="resize_50">Resize 50%</option>
+                            <option value="grayscale">B&W</option>
+                            <option value="blur">Blur</option>
+                            <option value="invert">Invert</option>
+                        </optgroup>
+                    </select>
+                    <button class="btn-dark">Apply</button>
+                </form>
+            </div>
+
+            <div class="tool-card">
+                <h3>🎥 Video Editor</h3>
+                <div class="preview-box" id="vidPreview">{% if filename and filename.endswith('.mp4') %}<video src="{{ url_for('static', filename='uploads/'+filename) }}" controls style="width:100%"></video>{% else %}<p>🎞️ No Video</p>{% endif %}</div>
+                <form action="/process_media" method="POST" enctype="multipart/form-data">
+                    {% if not filename %}<input type="file" name="file" id="vidInput" required accept="video/*">{% else %}<input type="hidden" name="previous_filename" value="{{ filename }}">{% endif %}
+                    <div id="videoMergeInput" class="hidden-opts"><p style="margin:0; font-size:0.8rem; color:#aaa;">Select 2nd Video</p><input type="file" name="merge_file" accept="video/*"></div>
+                    <div id="videoAudioInput" class="hidden-opts"><p style="margin:0; font-size:0.8rem; color:#aaa;">Upload Song</p><input type="file" name="audio_file" accept="audio/*"></div>
+                    <div id="videoTrimOptions" class="hidden-opts"><input type="number" name="trim_start" placeholder="Start" value="0"><input type="number" name="trim_end" placeholder="End" value="5"></div>
+                    <div id="videoSpeedOptions" class="hidden-opts"><p style="margin:0; font-size:0.8rem; color:#aaa;">Set Speed (e.g. 0.5 for Slow, 2.0 for Fast)</p><input type="number" name="speed_value" step="0.1" value="2.0" min="0.1"></div>
+
+                    <select name="operation" id="videoOpSelect" onchange="checkVideoTool()">
+                        <option value="" disabled selected>-- Select Tool --</option>
+                        <optgroup label="✨ Premium Tools" {% if user_type != 'registered' %}disabled style="color:#555;"{% endif %}>
+                            <option value="video_gif">🎞️ Convert to GIF</option>
+                            <option value="extract_frame">📸 Extract Frame</option>
+                            <option value="merge_videos">➕ Merge Videos</option>
+                            <option value="add_audio">🎵 Add Music</option>
+                            <option value="crop_portrait">🔲 Crop Portrait</option>
+                            <option value="fade_in">Fade In</option>
+                            <option value="fade_out">Fade Out</option>
+                            <option value="rotate_180">Rotate 180°</option>
+                        </optgroup>
+                        <optgroup label="🛠️ Basic Tools">
+                            <option value="trim">✂️ Trim</option>
+                            <option value="speed">⚡ Adjust Speed</option>
+                            <option value="audio_remove">🔇 Mute</option>
+                            <option value="rotate_90">🔄 Rotate 90°</option>
+                            <option value="rotate_270">🔄 Rotate 270° (Left)</option>
+                        </optgroup>
+                    </select>
+                    <button class="btn-dark">Render</button>
+                </form>
+            </div>
+
+            <div class="tool-card">
+                <h3>🎧 Audio Console</h3>
+                <div class="preview-box" id="audPreview">{% if filename and filename.endswith('.mp3') %}<audio src="{{ url_for('static', filename='uploads/'+filename) }}" controls style="width:90%"></audio>{% else %}<p>🎵 No Audio</p>{% endif %}</div>
+                <form action="/process_media" method="POST" enctype="multipart/form-data">
+                    {% if not filename %}<input type="file" name="file" id="audInput" required accept="audio/*">{% else %}<input type="hidden" name="previous_filename" value="{{ filename }}">{% endif %}
+                    <div id="audioJoinInput" class="hidden-opts"><p style="margin:0; font-size:0.8rem; color:#aaa;">Select 2nd Audio</p><input type="file" name="audio_join_file" accept="audio/*"></div>
+                    <div id="audioTrimOptions" class="hidden-opts"><input type="number" name="trim_audio_start" placeholder="Start" value="0"><input type="number" name="trim_audio_end" placeholder="End" value="30"></div>
+
+                    <select name="operation" id="audioOpSelect" onchange="checkAudioTool()">
+                        <option value="" disabled selected>-- Select Tool --</option>
+                        <optgroup label="✨ Premium Tools" {% if user_type != 'registered' %}disabled style="color:#555;"{% endif %}>
+                            <option value="join_audio">🔗 Join Audio</option>
+                            <option value="audio_fade_in">Fade In</option>
+                        </optgroup>
+                        <optgroup label="🛠️ Basic Tools">
+                            <option value="trim_audio">✂️ Trim Audio</option>
+                            <option value="volume_up">🔊 Boost Volume</option>
+                            <option value="audio_fade_out">📉 Fade Out</option>
+                        </optgroup>
+                    </select>
+                    <button class="btn-dark">Process</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="guideModal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close-btn" onclick="document.getElementById('guideModal').style.display='none'">&times;</span>
+            <h2 id="guideTitle" style="color:#a29bfe; margin-top:0;">Tutorial</h2>
+            <div id="guideContent" style="color:#dfe6e9; line-height:1.6;"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('imgInput')?.addEventListener('change', e => { if(e.target.files[0]) document.getElementById('imgPreview').innerHTML = `<img src="${URL.createObjectURL(e.target.files[0])}">`; });
+        document.getElementById('vidInput')?.addEventListener('change', e => { if(e.target.files[0]) document.getElementById('vidPreview').innerHTML = `<video src="${URL.createObjectURL(e.target.files[0])}" controls style="width:100%"></video>`; });
+        document.getElementById('audInput')?.addEventListener('change', e => { if(e.target.files[0]) document.getElementById('audPreview').innerHTML = `<audio src="${URL.createObjectURL(e.target.files[0])}" controls style="width:90%"></audio>`; });
+
+        function checkImageTool() {
+            const val = document.getElementById('imageOpSelect').value;
+            document.getElementById('collageInput').style.display = (val === 'collage') ? 'block' : 'none';
+            document.getElementById('watermarkInput').style.display = (val === 'watermark') ? 'block' : 'none';
+            document.getElementById('textOptions').style.display = (val === 'add_text') ? 'block' : 'none';
+        }
+        function checkVideoTool() {
+            const val = document.getElementById('videoOpSelect').value;
+            document.getElementById('videoMergeInput').style.display = (val === 'merge_videos') ? 'block' : 'none';
+            document.getElementById('videoAudioInput').style.display = (val === 'add_audio') ? 'block' : 'none';
+            document.getElementById('videoTrimOptions').style.display = (val === 'trim') ? 'block' : 'none';
+            document.getElementById('videoSpeedOptions').style.display = (val === 'speed') ? 'block' : 'none';
+        }
+        function checkAudioTool() {
+            const val = document.getElementById('audioOpSelect').value;
+            document.getElementById('audioJoinInput').style.display = (val === 'join_audio') ? 'block' : 'none';
+            document.getElementById('audioTrimOptions').style.display = (val === 'trim_audio') ? 'block' : 'none';
+        }
+
+        const tutorials = {
+            'image': { title: "🖼️ Image Editor Guide", content: "1. <strong>Upload:</strong> Select a JPG or PNG file.<br>2. <strong>Tools:</strong> Resize, Social Media Crops (Insta, TikTok, etc.), Watermark, Collage.<br>3. <strong>Apply:</strong> Click Apply to process." },
+            'video': { title: "🎥 Video Editor Guide", content: "1. <strong>Upload:</strong> Select an MP4/AVI file.<br>2. <strong>Tools:</strong> Trim, speed up, mute, or merge videos.<br>3. <strong>GIFs:</strong> Convert short clips to animated GIFs.<br>4. <strong>Reverse:</strong> Play video backwards.<br>5. <strong>Click Render</strong> to process." },
+            'audio': { title: "🎧 Audio Console Guide", content: "1. <strong>Upload:</strong> Select an MP3 or WAV file.<br>2. <strong>Tools:</strong> Trim, boost volume, or join songs.<br>3. <strong>Joining:</strong> Requires uploading a second audio track.<br>4. <strong>Click Process</strong> to finish." },
+            'insta': { title: "📸 Insta Downloader Guide", content: "1. <strong>Copy Link:</strong> Go to Instagram and copy the link of a Reel or Post.<br>2. <strong>Paste:</strong> Paste the link into the box in the top right.<br>3. <strong>Download:</strong> Click the button to save the media to your device.<br><em>Note: Premium users only.</em>" },
+            'extract': { title: "🎵 Audio Extractor Guide", content: "1. <strong>Find Video:</strong> Copy a link from YouTube or other video sites.<br>2. <strong>Paste:</strong> Put the link in the 'Audio Extractor' box.<br>3. <strong>Extract:</strong> Click the button to convert the video into an MP3 file." },
+            'download': { title: "⬇ Output Download Guide", content: "1. After processing any file, you will be taken to the <strong>Result Page</strong>.<br>2. Click the large blue <strong>Download Now</strong> button to save it.<br>3. <strong>Note:</strong> All files are auto-deleted from our server after 7 hours for privacy." }
+        };
+
+        function openGuide(key) {
+            if(tutorials[key]){
+                document.getElementById('guideTitle').innerHTML = tutorials[key].title;
+                document.getElementById('guideContent').innerHTML = tutorials[key].content;
+                document.getElementById('guideModal').style.display = 'flex';
+            }
+        }
+        
+        document.querySelectorAll('form').forEach(f => f.addEventListener('submit', () => document.getElementById('loadingOverlay').style.display = 'flex'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SYSTEM_ROOT // ADMIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* MATRIX BACKGROUND */
+        body { margin: 0; padding: 20px; background: black; color: #0f0; font-family: 'Share Tech Mono', monospace; overflow-x: hidden; }
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.2; }
+        
+        .container { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; margin-left: 240px; }
+        
+        h1 { border-bottom: 2px solid #0f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; text-shadow: 0 0 10px #0f0; margin-bottom: 40px; }
+        h2 { color: #0ff; margin-top: 40px; text-shadow: 0 0 5px #0ff; border-left: 5px solid #0ff; padding-left: 15px; }
+        
+        /* SIDEBAR STATS */
+        .stats-sidebar { position: fixed; top: 120px; left: 20px; width: 200px; display: flex; flex-direction: column; gap: 20px; z-index: 10; }
+        .stat-box { background: rgba(0, 20, 0, 0.9); border: 1px solid #0f0; padding: 15px; box-shadow: 0 0 10px #0f0; text-align: center; }
+        .stat-box h3 { font-size: 0.9rem; color: #0f0; margin: 0 0 5px 0; border-bottom: 1px dashed #0f0; padding-bottom: 5px; }
+        .stat-box p { font-size: 1.5rem; color: #fff; margin: 0; font-weight: bold; }
+        .stat-time { font-size: 0.7rem; color: #aaa; word-wrap: break-word; }
+
+        /* TABLE STYLING */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(0, 20, 0, 0.85); border: 1px solid #0f0; box-shadow: 0 0 15px rgba(0, 255, 0, 0.2); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #0f0; }
+        th { background: rgba(0, 50, 0, 0.9); color: #0f0; text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; }
+        tr:hover { background: rgba(0, 255, 0, 0.15); }
+        
+        /* CONTROLS */
+        a.btn { text-decoration: none; padding: 6px 12px; border: 1px solid #0f0; color: #0f0; font-weight: bold; transition: 0.3s; background: black; display: inline-block; font-size: 0.8rem; margin-right: 5px; cursor: pointer; }
+        a.btn:hover { background: #0f0; color: black; box-shadow: 0 0 10px #0f0; }
+        
+        .btn-del { border-color: #f00; color: #f00; }
+        .btn-del:hover { background: #f00; color: black; box-shadow: 0 0 10px #f00; }
+        
+        .btn-block { border-color: #ffa500; color: #ffa500; }
+        .btn-block:hover { background: #ffa500; color: black; box-shadow: 0 0 10px #ffa500; }
+        
+        .btn-wipe { border-color: #f00; color: #f00; padding: 10px 20px; font-size: 1rem; margin-left: 10px; }
+        
+        .badge { padding: 2px 8px; border: 1px solid #0ff; color: #0ff; font-size: 0.7rem; }
+        .badge-admin { border-color: #ff0; color: #ff0; }
+        .badge-blocked { border-color: #f00; color: #f00; font-weight: bold; margin-left: 5px; }
+    </style>
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="stats-sidebar">
+        <div class="stat-box">
+            <h3>TOTAL_UPLOADS</h3>
+            <p>{{ total_uploads }}</p>
+        </div>
+        <div class="stat-box">
+            <h3>LAST_ACTIVITY</h3>
+            <p class="stat-time">{{ last_upload }}</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>
+            <span>&gt;_ ROOT_ACCESS_GRANTED</span>
+            <div>
+                <a href="/login" class="btn">_EXIT_SYSTEM</a>
+                <a href="/wipe_data" class="btn btn-wipe" onclick="return confirm('⚠️ CRITICAL WARNING: Initiate full system purge? This cannot be undone.')">☣️ PURGE_ALL_DATA</a>
+            </div>
+        </h1>
+
+        <h2>&gt; USER_DATABASE</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User_Handle</th>
+                    <th>Contact_Protocol</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Execute_Command</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.user_id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% if user.role == 'admin' %}
+                            <span class="badge badge-admin">ROOT</span>
+                        {% else %}
+                            <span class="badge">USER</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.is_blocked %}
+                            <span class="badge badge-blocked">[BLOCKED]</span>
+                        {% else %}
+                            <span style="color:#0f0;">ACTIVE</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.role != 'admin' %}
+                            <a href="/toggle_block/{{ user.user_id }}" class="btn btn-block">
+                                {% if user.is_blocked %}UNBLOCK{% else %}BLOCK{% endif %}
+                            </a>
+                            <a href="/delete_user/{{ user.user_id }}" class="btn btn-del" onclick="return confirm('Confirm deletion?')">DELETE</a>
+                        {% else %}
+                            <span style="color:#555;">[PROTECTED]</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:40px;">
+            <h2>&gt; FEEDBACK_LOGS</h2>
+            <a href="/wipe_feedbacks" class="btn btn-del" onclick="return confirm('Clear all feedback logs?')">_CLEAR_LOGS</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Log_ID</th>
+                    <th>User_Handle</th>
+                    <th>Rating_Val</th>
+                    <th>Message_Payload</th>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if feedback %}
+                    {% for fb in feedback %}
+                    <tr>
+                        <td>{{ fb.id }}</td>
+                        <td>{{ fb.username }}</td>
+                        <td style="color:#ff0;">{{ fb.rating }} / 5</td>
+                        <td style="color:#fff;">"{{ fb.comment }}"</td>
+                        <td>{{ fb.date }}</td>
+                        <td>
+                            <a href="/delete_feedback/{{ fb.id }}" class="btn btn-del" onclick="return confirm('Remove this feedback?')">DELETE</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="6" style="text-align:center; color:#555;">[NO_DATA_FOUND]</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        function draw() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0F0";
+            ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 33);
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>

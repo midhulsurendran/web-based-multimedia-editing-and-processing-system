@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result - MediaPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'Poppins', sans-serif; background: radial-gradient(circle at center, #2b32b2, #1488cc, #000000 70%); color: white; overflow: hidden; }
+        .showcase-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); padding: 30px; border-radius: 20px; box-shadow: 0 0 50px rgba(0, 200, 255, 0.3); text-align: center; max-width: 90%; width: 600px; animation: zoomIn 0.5s ease-out; position: relative; }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .media-container { width: 100%; max-height: 400px; display: flex; justify-content: center; align-items: center; margin-bottom: 25px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); }
+        img, video { max-width: 100%; max-height: 400px; object-fit: contain; }
+        iframe { width: 100%; height: 400px; border: none; }
+        
+        .btn-group { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 0.9rem; transition: 0.3s; display: flex; align-items: center; gap: 8px; border: none; cursor: pointer; }
+        .btn-download { background: linear-gradient(45deg, #00d2ff, #3a7bd5); color: white; box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4); }
+        .btn-download:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 210, 255, 0.6); }
+        .btn-edit { background: rgba(255,255,255,0.1); color: white; }
+        
+        .btn-feedback { position: absolute; bottom: -50px; right: 0; background: transparent; color: rgba(255,255,255,0.5); font-size: 0.8rem; cursor: pointer; border: none; text-decoration: underline; }
+        .btn-feedback:hover { color: #00cec9; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-box { background: #2d3436; padding: 30px; border-radius: 15px; border: 1px solid #a29bfe; width: 300px; text-align: center; }
+        textarea { width: 100%; height: 80px; background: rgba(0,0,0,0.3); border: 1px solid #555; color: white; border-radius: 5px; padding: 10px; box-sizing: border-box; margin: 10px 0; }
+        select { width: 100%; padding: 8px; background: #2d3436; color: white; border: 1px solid #555; border-radius: 5px; margin-bottom: 10px; }
+        .timer-badge { margin-top: 20px; font-size: 0.8rem; color: #ff7675; background: rgba(255, 118, 117, 0.1); padding: 5px 15px; border-radius: 20px; display: inline-block; border: 1px solid rgba(255, 118, 117, 0.3); }
+    </style>
+</head>
+<body>
+    <a href="/dashboard" style="position: absolute; top: 20px; left: 20px; color: rgba(255,255,255,0.7); text-decoration: none;">⬅ Back to Dashboard</a>
+    
+    <div class="showcase-card">
+        <h1>✨ Success!</h1>
+        <p>Your file is ready.</p>
+        
+        <div class="media-container">
+            {% if filename.endswith('.pdf') %}
+                <iframe src="{{ url_for('static', filename='uploads/' + filename) }}"></iframe>
+            {% elif filename.endswith(('.png', '.jpg', '.jpeg', '.webp', '.gif')) %}
+                <img src="{{ url_for('static', filename='uploads/' + filename) }}">
+            {% elif filename.endswith(('.mp4', '.mov', '.avi')) %}
+                <video controls autoplay loop muted><source src="{{ url_for('static', filename='uploads/' + filename) }}"></video>
+            {% elif filename.endswith(('.mp3', '.wav', '.m4a')) %}
+                <audio controls><source src="{{ url_for('static', filename='uploads/' + filename) }}"></audio>
+            {% endif %}
+        </div>
+        
+        <div class="btn-group">
+            <a href="{{ url_for('static', filename='uploads/' + filename) }}" download class="btn btn-download">⬇ Download Now</a>
+            {% if not hide_chain and not filename.endswith('.pdf') %}
+                <a href="/edit_again/{{ filename }}" class="btn btn-edit">✏️ Keep Editing</a>
+            {% endif %}
+        </div>
+        
+        <div class="timer-badge">🗑️ Auto-deletes in: <span id="countdown">Loading...</span></div>
+
+        <button class="btn-feedback" onclick="document.getElementById('feedbackModal').style.display='flex'">⭐ Give Feedback</button>
+    </div>
+
+    <div id="feedbackModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="color:#a29bfe; margin-top:0;">Rate Us!</h3>
+            <form action="/submit_feedback" method="POST">
+                <select name="rating" required>
+                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ Good</option>
+                    <option value="3">⭐⭐⭐ Average</option>
+                    <option value="2">⭐⭐ Poor</option>
+                    <option value="1">⭐ Terrible</option>
+                </select>
+                <textarea name="comment" placeholder="Tell us what you think..."></textarea>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn btn-edit" style="flex:1;" onclick="document.getElementById('feedbackModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="btn btn-download" style="flex:1;">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const expiryTime = { creation_time } + (7 * 3600);
+        setInterval(() => {
+            const rem = expiryTime - Math.floor(Date.now()/1000);
+            document.getElementById('countdown').innerText = rem <= 0 ? "Expired" : `${Math.floor(rem/3600)}h ${Math.floor((rem%3600)/60)}m`;
+        }, 1000);
+    </script>
+</body>
+</html>

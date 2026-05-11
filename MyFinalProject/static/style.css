@@ -1,0 +1,89 @@
+/* --- GLOBAL THEME (Dark Mode Gradient) --- */
+body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298, #6c5ce7); /* Deep Blue/Purple */
+    color: white;
+    height: 100vh; /* Full screen height */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden; /* Prevents scrolling */
+}
+
+/* --- GLASSMORPHISM CARDS --- */
+.card {
+    background: rgba(255, 255, 255, 0.1); /* See-through white */
+    backdrop-filter: blur(10px); /* Blur effect behind card */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 40px;
+    border-radius: 20px;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: transform 0.3s;
+    
+    /* Floating Animation */
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Delay animation for 2nd card so they don't move perfectly together */
+.card:nth-child(2) { animation-delay: 0.5s; }
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* --- BUTTONS --- */
+.btn {
+    width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 50px;
+    font-weight: bold; cursor: pointer; transition: 0.3s;
+}
+.btn-primary { background: #00cec9; color: white; } /* Cyan */
+.btn-danger { background: #ff7675; color: white; }  /* Red */
+.btn-dark { background: #2d3436; color: white; }    /* Dark Grey */
+.btn:hover { transform: scale(1.05); }
+
+/* --- INPUTS & DROPDOWNS --- */
+input, select {
+    width: 90%; padding: 12px; margin: 10px 0; border: none; border-radius: 10px;
+    background: rgba(255,255,255,0.8); outline: none;
+}
+
+/* --- PREVIEW BOXES (For Dashboard) --- */
+.preview-box {
+    height: 150px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    border: 2px dashed #555;
+    overflow: hidden;
+    position: relative;
+}
+.preview-box img, .preview-box video {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+}
+.preview-box p { color: #aaa; font-size: 0.9rem; }
+
+/* --- ANIMATIONS --- */
+.sitting-bird {
+    font-size: 1.5rem; position: relative; top: -20px; left: -10px;
+    display: inline-block; animation: bounce 2s infinite;
+}
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Runaway Container (Login Page) */
+.runaway-container {
+    position: relative; height: 60px; margin-top: 15px;
+    display: flex; justify-content: center; align-items: center;
+}
+#loginBtn { position: relative; transition: all 0.2s ease; z-index: 10; }
